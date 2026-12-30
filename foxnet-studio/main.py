@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import tkinter as tk
+import sys
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
@@ -11,6 +12,7 @@ from fnp_core import (
 )
 from fntp_core import prepare_transfer
 from usb_export import export_to_directory
+from tabs import load_tabs
 
 BG = "#07111f"
 PANEL = "#101f32"
@@ -43,6 +45,16 @@ class FoxNetStudio(tk.Tk):
         self._build_fntp()
         self._build_usb_export()
         self.refresh_installed()
+        self._load_extension_tabs()
+
+    def _load_extension_tabs(self) -> None:
+        plugin_folder = (Path(sys.executable).resolve().parent / "tabs"
+                         if getattr(sys, "frozen", False)
+                         else Path(__file__).resolve().parent / "tabs")
+        errors = load_tabs(self.tabs, self, plugin_folder)
+        if errors:
+            messagebox.showwarning("FoxNet tab plugins",
+                "Some tab plugins could not be loaded:\n\n" + "\n".join(errors))
 
     def _style(self) -> None:
         style = ttk.Style(self)
