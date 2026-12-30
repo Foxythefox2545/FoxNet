@@ -48,3 +48,8 @@ Declared capabilities are descriptive metadata, not permission grants. Router op
 ## Build
 
 The repository GitHub Actions workflow produces a standalone FoxNet-Studio.exe artifact for Windows.
+
+
+## Format specification
+
+The normative FNP 1.0 package specification is documented in [FNP_FORMAT_SPEC.md](FNP_FORMAT_SPEC.md). The implementation and this specification currently define a metadata-only package format; packages do not execute plugin code.
