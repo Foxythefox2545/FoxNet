@@ -1,0 +1,5 @@
+const ip=document.querySelector("#publicIp"),statusEl=document.querySelector("#status");
+async function refresh(){ip.textContent="Checking…";statusEl.textContent="Checking…";try{const r=await fetch("https://api.ipify.org?format=json",{cache:"no-store"});if(!r.ok)throw Error("IP service unavailable");const d=await r.json();ip.textContent=d.ip||"Unavailable";statusEl.textContent="Online"}catch(e){ip.textContent="Unavailable";statusEl.textContent="Could not verify (offline, blocked, or VPN policy)"}}
+document.querySelector("#refresh").addEventListener("click",refresh);
+document.querySelector("#open").addEventListener("click",()=>{let v=document.querySelector("#gateway").value.trim();if(!v){alert("Enter your router gateway address.");return}if(!/^https?:\/\//i.test(v))v="http://"+v;try{const u=new URL(v);if(!["http:","https:"].includes(u.protocol))throw Error();window.open(u.href,"_blank","noopener,noreferrer")}catch{alert("Enter a valid router address, such as 192.168.1.1")}});
+refresh();
