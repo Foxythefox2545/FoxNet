@@ -8,6 +8,7 @@ from fnp_core import (
     FnpError, build_package, inspect_package, install_package,
     list_installed, uninstall_plugin,
 )
+from fntp_core import prepare_transfer
 
 BG = "#07111f"
 PANEL = "#101f32"
@@ -29,10 +30,13 @@ class FoxNetStudio(tk.Tk):
         self.tabs.pack(fill="both", expand=True, padx=22, pady=(0, 18))
         self.creator_tab = tk.Frame(self.tabs, bg=BG)
         self.flasher_tab = tk.Frame(self.tabs, bg=BG)
+        self.fntp_tab = tk.Frame(self.tabs, bg=BG)
         self.tabs.add(self.creator_tab, text="  Plugin Creator  ")
         self.tabs.add(self.flasher_tab, text="  Plugin Flasher  ")
+        self.tabs.add(self.fntp_tab, text="  FNTP Transfer  ")
         self._build_creator()
         self._build_flasher()
+        self._build_fntp()
         self.refresh_installed()
 
     def _style(self) -> None:
@@ -158,6 +162,92 @@ class FoxNetStudio(tk.Tk):
                    command=self.uninstall_selected).pack(
             anchor="e", padx=22, pady=(0, 14)
         )
+
+
+    def _build_fntp(self) -> None:
+        frame = self.fntp_tab
+        tk.Label(frame, text="FoxNet Transfer Protocol",
+                 bg=BG, fg=TEXT, font=("Segoe UI", 16, "bold")).pack(
+            anchor="w", padx=22, pady=(22, 5)
+        )
+        tk.Label(
+            frame,
+            text="Prepare a verified FNTP v1 transfer offer for a compatible router receiver.",
+            bg=BG, fg=MUTED, font=("Segoe UI", 9), wraplength=820, justify="left"
+        ).pack(anchor="w", padx=22, pady=(0, 16))
+        actions = tk.Frame(frame, bg=BG)
+        actions.pack(fill="x", padx=22, pady=(0, 10))
+        ttk.Button(actions, text="Choose .fnp package",
+                   command=self.choose_fntp_package).pack(side="left")
+        ttk.Button(actions, text="Prepare transfer offer",
+                   command=self.prepare_fntp_offer).pack(side="left", padx=8)
+        self.fntp_path = tk.StringVar()
+        ttk.Entry(frame, textvariable=self.fntp_path).pack(
+            fill="x", padx=22, pady=(0, 12)
+        )
+        self.fntp_details = tk.Text(
+            frame, height=14, bg=PANEL, fg=TEXT, insertbackground=TEXT,
+            relief="flat", wrap="word", font=("Consolas", 10)
+        )
+        self.fntp_details.pack(fill="both", expand=True, padx=22, pady=(0, 12))
+        self.fntp_details.insert(
+            "1.0",
+            "No transfer offer prepared yet. Choose a valid .fnp package.\n\n"
+            "This stage validates the package and calculates its SHA-256 digest. "
+            "It does not contact a router or send data."
+        )
+        self.fntp_details.configure(state="disabled")
+        note = tk.Label(
+            frame,
+            text="NETWORK TRANSFER: NOT ENABLED YET — receiver discovery, secure pairing "
+                 "and TLS transfer are the next implementation stages.",
+            bg=BG, fg=CYAN, font=("Segoe UI", 9, "bold"),
+            wraplength=820, justify="left"
+        )
+        note.pack(anchor="w", padx=22, pady=(0, 16))
+
+    def choose_fntp_package(self) -> None:
+        path = filedialog.askopenfilename(
+            title="Choose an FNP package for FNTP",
+            filetypes=[("FoxNet Plugin Package", "*.fnp")]
+        )
+        if path:
+            self.fntp_path.set(path)
+            self._set_fntp_details("Package selected. Choose Prepare transfer offer to validate it.")
+
+    def _set_fntp_details(self, text: str) -> None:
+        self.fntp_details.configure(state="normal")
+        self.fntp_details.delete("1.0", "end")
+        self.fntp_details.insert("1.0", text)
+        self.fntp_details.configure(state="disabled")
+
+    def prepare_fntp_offer(self) -> None:
+        path = self.fntp_path.get().strip() or self.package_path.get().strip()
+        if not path:
+            self.choose_fntp_package()
+            path = self.fntp_path.get().strip()
+        if not path:
+            return
+        self.fntp_path.set(path)
+        try:
+            offer = prepare_transfer(path)
+            details = (
+                "FNTP TRANSFER OFFER — PREPARED\n\n"
+                f"Protocol: {offer['protocol']} v{offer['protocol_version']}\n"
+                f"FNP format: {offer['fnp_format_version']}\n"
+                f"Plugin API: {offer['plugin_api_version']}\n"
+                f"Plugin ID: {offer['plugin_id']}\n"
+                f"Plugin version: {offer['plugin_version']}\n"
+                f"Package size: {offer['package_size']} bytes\n"
+                f"SHA-256: {offer['sha256']}\n\n"
+                "Package validation: PASSED\n"
+                "Transfer state: NOT SENT\n"
+                "Receiver: NOT CONNECTED"
+            )
+            self._set_fntp_details(details)
+        except (FnpError, OSError) as exc:
+            self._set_fntp_details("TRANSFER OFFER REJECTED\n\n" + str(exc))
+            messagebox.showerror("FNTP preparation failed", str(exc))
 
     def _set_details(self, text: str) -> None:
         self.package_details.configure(state="normal")
