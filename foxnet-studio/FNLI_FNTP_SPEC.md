@@ -116,4 +116,4 @@ A future executable plugin format would require a separately reviewed format/API
 
 ## 10. Implementation status
 
-This is a protocol/architecture specification only. The current FoxNet Studio FNP 1.0 implementation creates, validates, and installs metadata packages on the Windows PC. It does not yet include USB auto-detection, FNTP networking, a router receiver, or router-side installation. Those are separate implementation milestones and require compatible router-side software or a documented vendor-supported extension interface.
+This document remains the architecture specification. FoxNet Studio now includes an FNTP v1 transfer-preparation stage that validates an FNP package and calculates its size and SHA-256 digest for a transfer offer. It does not yet include USB auto-detection, receiver discovery, secure pairing, FNTP network transfer, a router receiver, or router-side installation. Those are separate implementation milestones and require compatible router-side software or a documented vendor-supported extension interface.
