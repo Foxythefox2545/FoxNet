@@ -1,35 +1,40 @@
 # FoxNet
 
-FoxNet is a lightweight, read-only network information dashboard with a browser edition and a Windows desktop edition.
+FoxNet is a lightweight network information dashboard with browser and Windows editions.
 
-## Editions
-- **Web:** open `web/index.html` in a browser, or publish the `web/` folder with GitHub Pages.
-- **Windows:** run `python desktop/foxnet.py` on Windows 10/11. GitHub Actions builds a portable executable.
+## Components
+- **FoxNet Web:** `web/`, published with GitHub Pages.
+- **FoxNet Windows:** native desktop dashboard in `desktop/`.
+- **FoxNet Router Plugin:** command-line router diagnostics in `plugin/`.
+- **FoxNet Local Connector:** loopback-only, read-only local API in `connector/`.
 
-## Features
-- Public IP lookup (requires internet access)
-- Local IPv4, default gateway and DNS information in the Windows edition
-- Basic internet connectivity check
-- Open the router's normal administration login page
-- No router credentials are collected or stored; no router settings are changed
+## Local Connector (first release)
 
-## Important browser limitations
-Browsers intentionally restrict access to local network details. The web edition therefore asks for the router/gateway address when needed and cannot reliably enumerate LAN devices. Use the Windows edition for local IP and gateway details.
+Run on Windows from the repository root:
 
-## Windows
-Install Python 3.10+ and run:
 ```powershell
-py -3 desktop/foxnet.py
+py -3 connector/foxnet_connector.py
 ```
-To build locally:
+
+It listens only on `127.0.0.1:8765`. In another terminal, display the pairing token:
+
 ```powershell
-py -3 -m pip install pyinstaller
-py -3 -m PyInstaller --onefile --windowed --name FoxNet desktop/foxnet.py
+py -3 connector/foxnet_connector.py --show-token
 ```
-The executable is written to `dist/FoxNet.exe`.
 
-## GitHub Pages
-In repository Settings → Pages, choose **Deploy from a branch**, select `main` and `/web`. The workflow also publishes the web edition to Pages when Pages is enabled for the repository.
+The token is stored in `%LOCALAPPDATA%\FoxNet\connector.token`. Keep it private.
 
-## Safety
-FoxNet is a read-only diagnostic tool. It does not scan for vulnerabilities, bypass authentication, disconnect devices, or modify router configuration. Only use it on networks you are authorized to administer.
+Read-only API (Bearer token required except health):
+- `GET http://127.0.0.1:8765/health`
+- `GET http://127.0.0.1:8765/api/v1/network`
+- `GET http://127.0.0.1:8765/api/v1/router/status`
+- `GET http://127.0.0.1:8765/api/v1/plugins`
+
+The connector does not log in to routers or change settings. It only reports local network information and basic gateway reachability. Plugin manifests are read as metadata; plugin code is not executed.
+
+## Important limitations
+Browser access to localhost varies by browser and security policy. The connector is the local foundation; the web pairing flow and desktop integration are subsequent steps. Router management capabilities require a supported, documented router interface and authorized access. Unsupported features must be shown as unavailable.
+
+## Build
+GitHub Actions builds the Windows desktop app, router CLI and connector as separate downloadable artifacts.
+Only use FoxNet on networks you are authorized to administer.
