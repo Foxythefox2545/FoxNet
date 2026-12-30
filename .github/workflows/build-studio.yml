@@ -15,6 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test FNP 1.0 format
+        working-directory: foxnet-studio
+        run: python -m unittest discover -s tests -v
       - name: Build FoxNet Studio
         run: |
           python -m pip install --upgrade pyinstaller
