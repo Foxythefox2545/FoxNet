@@ -21,6 +21,11 @@ jobs:
         with:
           name: FoxNet-Windows
           path: dist/FoxNet.exe
+      - run: python -m PyInstaller --onefile --console --name FoxNet-Router plugin/foxnet_router.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FoxNet-Router-CLI
+          path: dist/FoxNet-Router.exe
   web:
     if: github.ref == 'refs/heads/main'
     environment:
