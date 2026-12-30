@@ -45,9 +45,15 @@ FNP 1.0 is a metadata-only package format. FoxNet Studio does not import, execut
 
 Declared capabilities are descriptive metadata, not permission grants. Router operations require a later reviewed API, explicit authorization and confirmation design.
 
+## Windows installer
+
+The GitHub Actions workflow builds a per-user Windows setup program named `FoxNet-Studio-Setup.exe` using Inno Setup. It installs FoxNet Studio under the current Windows user's Local AppData Programs folder, adds a Start Menu shortcut, optionally creates a desktop shortcut, and includes an uninstaller. Administrator permission is not required. The installer can optionally launch FoxNet Studio when setup finishes.
+
+The installer installs FoxNet Studio only; it does not install router firmware or change router settings.
+
 ## Build
 
-The repository GitHub Actions workflow produces a standalone FoxNet-Studio.exe artifact for Windows.
+The repository GitHub Actions workflow runs the FNP tests, builds the standalone application, then packages it into the Windows installer. The installer is published as the `FoxNet-Studio-Installer-Windows` workflow artifact.
 
 
 ## Format specification
