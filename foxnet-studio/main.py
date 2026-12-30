@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from fnp_core import (
@@ -267,7 +268,7 @@ class FoxNetStudio(tk.Tk):
             messagebox.showwarning("USB Export", "Choose your USB drive folder first.")
             return
         overwrite = False
-        target = __import__("pathlib").Path(destination) / __import__("pathlib").Path(package).name
+        target = Path(destination) / Path(package).name
         if target.exists():
             overwrite = messagebox.askyesno(
                 "Replace existing file?",
