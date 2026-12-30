@@ -59,3 +59,9 @@ The repository GitHub Actions workflow runs the FNP tests, builds the standalone
 ## Format specification
 
 The normative FNP 1.0 package specification is documented in [FNP_FORMAT_SPEC.md](FNP_FORMAT_SPEC.md). The implementation and this specification currently define a metadata-only package format; packages do not execute plugin code.
+
+## LAN plugin transfer architecture
+
+The proposed FoxNet LAN Installer (FNLI) uses the FoxNet Transfer Protocol (FNTP) to transfer a selected .fnp package from a USB drive, through FoxNet Studio on a PC, to a compatible router over Ethernet or Wi-Fi. A router must already provide a FoxNet Receiver or a documented, vendor-supported extension mechanism; an ordinary LAN connection alone cannot install software on a router.
+
+The protocol and security architecture are documented in [FNLI_FNTP_SPEC.md](FNLI_FNTP_SPEC.md). This is a specification only: the current Studio build does not yet include USB auto-detection, LAN transfer, or a router receiver. FNP 1.0 remains metadata-only, so transferring an FNP 1.0 package cannot add executable router functionality.
