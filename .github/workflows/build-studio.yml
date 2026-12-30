@@ -22,8 +22,12 @@ jobs:
         run: |
           python -m pip install --upgrade pyinstaller
           python -m PyInstaller --onefile --windowed --name FoxNet-Studio --paths foxnet-studio foxnet-studio/main.py
-      - name: Upload Windows application
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build Windows installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "foxnet-studio\installer\FoxNet-Studio.iss"'
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: FoxNet-Studio-Windows
-          path: dist/FoxNet-Studio.exe
+          name: FoxNet-Studio-Installer-Windows
+          path: foxnet-studio/installer/Output/FoxNet-Studio-Setup.exe
