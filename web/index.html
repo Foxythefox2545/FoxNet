@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>FoxNet</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><div class="brand">FOXNET</div><p>Universal network information · Read-only mode</p></header>
+<section class="panel"><h2>Internet status</h2><div class="grid"><article><small>Public IP</small><strong id="publicIp">Checking…</strong></article><article><small>Connectivity</small><strong id="status">Checking…</strong></article><article><small>Browser local IP</small><strong>Restricted by browser</strong></article></div><button id="refresh">Refresh checks</button></section>
+<section class="panel"><h2>Router administration</h2><p>Enter your router's gateway address to open its normal login page. Common examples include 192.168.1.1 and 192.168.0.1; your network may use a different address.</p><label for="gateway">Gateway / router address</label><input id="gateway" placeholder="192.168.1.1" autocomplete="off"><button id="open">Open administration page</button></section>
+<footer>FoxNet does not collect router passwords, change router settings, or enumerate devices. Use only networks you are authorized to manage.</footer></main><script src="app.js"></script></body></html>
