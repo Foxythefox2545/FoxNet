@@ -48,7 +48,7 @@ def stage_package(
     root = Path(staging_directory)
     root.mkdir(parents=True, exist_ok=True)
     root = root.resolve()
-    fd, temporary_name = tempfile.mkstemp(prefix=".fntp-", suffix=".fnp.part", dir=root)
+    fd, temporary_name = tempfile.mkstemp(prefix=".fntp-", suffix=".fnp", dir=root)
     temporary_path = Path(temporary_name)
     digest = hashlib.sha256()
     received = 0
@@ -75,15 +75,7 @@ def stage_package(
         if actual_digest != expected_sha256:
             raise ReceiverError("Incoming package SHA-256 does not match the transfer offer.")
 
-        try:
-            inspected = inspect_package(temporary_path.with_suffix(""))
-        except FnpError:
-            # inspect_package requires the .fnp extension; validate a temporary
-            # sibling with that extension without changing the received bytes.
-            validation_path = temporary_path.with_name(temporary_path.name + ".fnp")
-            os.replace(temporary_path, validation_path)
-            temporary_path = validation_path
-            inspected = inspect_package(temporary_path)
+        inspected = inspect_package(temporary_path)
 
         manifest = inspected["manifest"]
         if manifest["id"] != expected_plugin_id:
