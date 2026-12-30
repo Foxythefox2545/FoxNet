@@ -1,12 +1,12 @@
-"""Local FNTP receiver staging test tab; no network listener is opened."""
+"""FNTP Receiver extension: adds a tab and a quick-open toolbar button."""
 from __future__ import annotations
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from fntp_core import prepare_transfer
 from receiver_core import ReceiverError, stage_package
-TAB_ID = "fntp-receiver"
-TAB_TITLE = "FNTP Receiver"
+
+PLUGIN_ID = "fntp-receiver"
 
 def create_tab(parent: tk.Misc, app: object) -> None:
     tk.Label(parent, text="FNTP Receiver — local staging test", bg="#07111f",
@@ -49,13 +49,18 @@ def create_tab(parent: tk.Misc, app: object) -> None:
                 result = stage_package(stream, staging, expected_size=offer["package_size"],
                     expected_sha256=offer["sha256"], expected_plugin_id=offer["plugin_id"],
                     expected_plugin_version=offer["plugin_version"])
-            show_result("PACKAGE STAGED — LOCAL TEST\n\n"
-                f"State: {result['state']}\nPlugin: {result['plugin_id']}\n"
-                f"Version: {result['plugin_version']}\nSize: {result['package_size']} bytes\n"
-                f"SHA-256: {result['sha256']}\nSaved to: {result['staged_path']}\n\n"
-                "Installed: NO\nExecution: DISABLED\nNetwork transfer: NOT USED")
+            show_result("PACKAGE STAGED — LOCAL TEST\\n\\n"
+                f"State: {result['state']}\\nPlugin: {result['plugin_id']}\\n"
+                f"Version: {result['plugin_version']}\\nSize: {result['package_size']} bytes\\n"
+                f"SHA-256: {result['sha256']}\\nSaved to: {result['staged_path']}\\n\\n"
+                "Installed: NO\\nExecution: DISABLED\\nNetwork transfer: NOT USED")
         except (OSError, ValueError, ReceiverError) as exc:
-            show_result("RECEIVE REJECTED\n\n" + str(exc))
+            show_result("RECEIVE REJECTED\\n\\n" + str(exc))
             messagebox.showerror("FNTP Receiver", str(exc))
     ttk.Button(parent, text="Validate and stage package", command=stage_selected).pack(
         anchor="e", padx=22, pady=(0, 16))
+
+def register(app) -> None:
+    tab = app.add_extension_tab(PLUGIN_ID + ".tab", "FNTP Receiver", create_tab)
+    app.add_extension_button(PLUGIN_ID + ".open", "Open FNTP Receiver",
+                             lambda: app.tabs.select(tab))
