@@ -8,6 +8,7 @@ FoxNet Studio is the combined Windows desktop tool for creating and installing F
 - Inspect and validate packages before installation.
 - Install packages into the current user's %LOCALAPPDATA%\FoxNet\plugins folder.
 - List and uninstall installed plugin metadata.
+- Copy validated .fnp packages to a selected USB drive folder without formatting or erasing other files. Existing same-name files require explicit confirmation; copied data is hash-verified.
 - Uses Python's standard library and Tkinter; no pip dependencies are required.
 
 ## Run
