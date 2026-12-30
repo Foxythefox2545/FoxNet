@@ -12,7 +12,7 @@ from fnp_core import (
 )
 from fntp_core import prepare_transfer
 from usb_export import export_to_directory
-from tabs import load_tabs
+from tabs import load_extensions
 
 BG = "#07111f"
 PANEL = "#101f32"
@@ -28,6 +28,7 @@ class FoxNetStudio(tk.Tk):
         self.geometry("920x680")
         self.minsize(760, 560)
         self.configure(bg=BG)
+        self._extension_ids = set()
         self._style()
         self._header()
         self.tabs = ttk.Notebook(self)
@@ -51,10 +52,32 @@ class FoxNetStudio(tk.Tk):
         plugin_folder = (Path(sys.executable).resolve().parent / "tabs"
                          if getattr(sys, "frozen", False)
                          else Path(__file__).resolve().parent / "tabs")
-        errors = load_tabs(self.tabs, self, plugin_folder)
+        errors = load_extensions(self, plugin_folder)
         if errors:
-            messagebox.showwarning("FoxNet tab plugins",
-                "Some tab plugins could not be loaded:\n\n" + "\n".join(errors))
+            messagebox.showwarning("FoxNet extensions",
+                "Some .py extensions could not be loaded:\n\n" + "\n".join(errors))
+
+
+    def add_extension_tab(self, extension_id: str, title: str, builder):
+        if not isinstance(extension_id, str) or not extension_id or extension_id in self._extension_ids:
+            raise ValueError("Extension tab ID is missing or already registered.")
+        if not isinstance(title, str) or not title.strip() or len(title) > 40 or not callable(builder):
+            raise ValueError("Invalid tab title or builder.")
+        frame = tk.Frame(self.tabs, bg=BG)
+        builder(frame, self)
+        self.tabs.add(frame, text=f"  {title.strip()}  ")
+        self._extension_ids.add(extension_id)
+        return frame
+
+    def add_extension_button(self, extension_id: str, label: str, callback):
+        if not isinstance(extension_id, str) or not extension_id or extension_id in self._extension_ids:
+            raise ValueError("Extension button ID is missing or already registered.")
+        if not isinstance(label, str) or not label.strip() or len(label) > 40 or not callable(callback):
+            raise ValueError("Invalid button label or callback.")
+        button = ttk.Button(self.extension_actions, text=label.strip(), command=callback)
+        button.pack(side="left", padx=(0, 7))
+        self._extension_ids.add(extension_id)
+        return button
 
     def _style(self) -> None:
         style = ttk.Style(self)
@@ -77,6 +100,8 @@ class FoxNetStudio(tk.Tk):
                  font=("Segoe UI", 24, "bold")).pack(anchor="w")
         tk.Label(top, text="Universal plugin package creator and installer  •  FNP 1.0",
                  bg=BG, fg=MUTED, font=("Segoe UI", 10)).pack(anchor="w", pady=(2, 0))
+        self.extension_actions = tk.Frame(top, bg=BG)
+        self.extension_actions.pack(anchor="w", pady=(10, 0))
 
     def _label(self, parent, text: str, row: int) -> None:
         tk.Label(parent, text=text, bg=BG, fg=MUTED,
