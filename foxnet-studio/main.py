@@ -9,6 +9,7 @@ from fnp_core import (
     list_installed, uninstall_plugin,
 )
 from fntp_core import prepare_transfer
+from usb_export import export_to_directory
 
 BG = "#07111f"
 PANEL = "#101f32"
@@ -31,12 +32,15 @@ class FoxNetStudio(tk.Tk):
         self.creator_tab = tk.Frame(self.tabs, bg=BG)
         self.flasher_tab = tk.Frame(self.tabs, bg=BG)
         self.fntp_tab = tk.Frame(self.tabs, bg=BG)
+        self.usb_tab = tk.Frame(self.tabs, bg=BG)
         self.tabs.add(self.creator_tab, text="  Plugin Creator  ")
         self.tabs.add(self.flasher_tab, text="  Plugin Flasher  ")
         self.tabs.add(self.fntp_tab, text="  FNTP Transfer  ")
+        self.tabs.add(self.usb_tab, text="  USB Export  ")
         self._build_creator()
         self._build_flasher()
         self._build_fntp()
+        self._build_usb_export()
         self.refresh_installed()
 
     def _style(self) -> None:
@@ -205,6 +209,84 @@ class FoxNetStudio(tk.Tk):
             wraplength=820, justify="left"
         )
         note.pack(anchor="w", padx=22, pady=(0, 16))
+
+    def _build_usb_export(self) -> None:
+        frame = self.usb_tab
+        tk.Label(frame, text="Copy an FNP package to a USB drive",
+                 bg=BG, fg=TEXT, font=("Segoe UI", 16, "bold")).pack(
+            anchor="w", padx=22, pady=(22, 6)
+        )
+        tk.Label(
+            frame,
+            text="Copy-only export: existing USB files are left untouched. No formatting, "
+                 "partitioning, cleanup, or drive erasure is performed.",
+            bg=BG, fg=MUTED, font=("Segoe UI", 10), wraplength=820, justify="left"
+        ).pack(anchor="w", padx=22, pady=(0, 18))
+        ttk.Button(frame, text="Choose .fnp package",
+                   command=self.choose_usb_package).pack(anchor="w", padx=22, pady=6)
+        self.usb_package_path = tk.StringVar()
+        ttk.Entry(frame, textvariable=self.usb_package_path).pack(
+            fill="x", padx=22, pady=(0, 14)
+        )
+        ttk.Button(frame, text="Choose USB drive folder",
+                   command=self.choose_usb_folder).pack(anchor="w", padx=22, pady=6)
+        self.usb_folder_path = tk.StringVar()
+        ttk.Entry(frame, textvariable=self.usb_folder_path).pack(
+            fill="x", padx=22, pady=(0, 18)
+        )
+        ttk.Button(frame, text="Copy package to USB",
+                   command=self.export_to_usb).pack(anchor="e", padx=22, pady=8)
+        self.usb_status = tk.Label(
+            frame, text="Ready. Choose your .fnp file and the USB drive.",
+            bg=BG, fg=CYAN, font=("Segoe UI", 10), wraplength=820, justify="left"
+        )
+        self.usb_status.pack(anchor="w", padx=22, pady=18)
+
+    def choose_usb_package(self) -> None:
+        path = filedialog.askopenfilename(
+            title="Choose FNP package to copy to USB",
+            filetypes=[("FoxNet Plugin Package", "*.fnp")]
+        )
+        if path:
+            self.usb_package_path.set(path)
+            self.usb_status.configure(text="Package selected. Now choose the USB drive folder.")
+
+    def choose_usb_folder(self) -> None:
+        path = filedialog.askdirectory(title="Choose the USB drive folder")
+        if path:
+            self.usb_folder_path.set(path)
+            self.usb_status.configure(text=f"USB destination selected: {path}")
+
+    def export_to_usb(self) -> None:
+        package = self.usb_package_path.get().strip()
+        destination = self.usb_folder_path.get().strip()
+        if not package:
+            messagebox.showwarning("USB Export", "Choose an .fnp package first.")
+            return
+        if not destination:
+            messagebox.showwarning("USB Export", "Choose your USB drive folder first.")
+            return
+        overwrite = False
+        target = __import__("pathlib").Path(destination) / __import__("pathlib").Path(package).name
+        if target.exists():
+            overwrite = messagebox.askyesno(
+                "Replace existing file?",
+                f"{target.name} already exists on the USB drive. Replace only this file?"
+            )
+            if not overwrite:
+                self.usb_status.configure(text="Copy cancelled. Existing USB files were not changed.")
+                return
+        try:
+            copied = export_to_directory(package, destination, overwrite=overwrite)
+            self.usb_status.configure(text=f"COPY COMPLETE — verified file:\n{copied}")
+            messagebox.showinfo(
+                "USB Export complete",
+                f"Package copied and verified:\n{copied}\n\n"
+                "No other files on the USB drive were changed."
+            )
+        except (FnpError, OSError) as exc:
+            self.usb_status.configure(text=f"USB EXPORT FAILED — {exc}")
+            messagebox.showerror("USB Export failed", str(exc))
 
     def choose_fntp_package(self) -> None:
         path = filedialog.askopenfilename(
