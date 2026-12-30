@@ -1,35 +1,41 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
-from tabs import load_tabs
+from tabs import load_extensions
 
-class FakeNotebook:
-    def __init__(self): self.added = []
-    def add(self, frame, text): self.added.append((frame, text))
+class FakeApp:
+    def __init__(self):
+        self._extension_ids = set()
+        self.tabs = []
+        self.buttons = []
+    def add_extension_tab(self, extension_id, title, builder):
+        if extension_id in self._extension_ids: raise ValueError("duplicate")
+        self._extension_ids.add(extension_id)
+        self.tabs.append((extension_id, title, builder))
+        return object()
+    def add_extension_button(self, extension_id, label, callback):
+        if extension_id in self._extension_ids: raise ValueError("duplicate")
+        self._extension_ids.add(extension_id)
+        self.buttons.append((extension_id, label, callback))
+        return object()
 
-class TabLoaderTests(unittest.TestCase):
-    def test_discovers_and_adds_plugin_tab(self):
+class ExtensionLoaderTests(unittest.TestCase):
+    def test_loads_tab_and_button_extension(self):
         with tempfile.TemporaryDirectory() as temp:
-            folder = Path(temp)
-            (folder / "hello.py").write_text(
-                "TAB_ID = 'hello-tab'\nTAB_TITLE = 'Hello'\n"
-                "def create_tab(parent, app):\n    parent['built'] = True\n", encoding="utf-8")
-            notebook = FakeNotebook()
-            with patch("tabs.tk.Frame", side_effect=lambda parent: {}):
-                errors = load_tabs(notebook, object(), folder)
-            self.assertEqual(errors, [])
-            self.assertEqual(len(notebook.added), 1)
-            self.assertEqual(notebook.added[0][1], "  Hello  ")
-
-    def test_invalid_plugin_is_reported(self):
+            Path(temp, "sample.py").write_text(
+                "PLUGIN_ID = \"sample-ext\"\\n"
+                "def register(app):\\n"
+                "    app.add_extension_tab(\"sample-ext.tab\", \"Sample\", lambda parent, app: None)\\n"
+                "    app.add_extension_button(\"sample-ext.open\", \"Open Sample\", lambda: None)\\n",
+                encoding="utf-8")
+            app = FakeApp()
+            self.assertEqual(load_extensions(app, temp), [])
+            self.assertEqual(len(app.tabs), 1)
+            self.assertEqual(len(app.buttons), 1)
+    def test_reports_invalid_extension(self):
         with tempfile.TemporaryDirectory() as temp:
-            folder = Path(temp)
-            (folder / "broken.py").write_text("TAB_TITLE = 'Broken'\n", encoding="utf-8")
-            notebook = FakeNotebook()
-            with patch("tabs.tk.Frame", side_effect=lambda parent: {}):
-                errors = load_tabs(notebook, object(), folder)
-            self.assertEqual(len(errors), 1)
-            self.assertEqual(notebook.added, [])
-
+            Path(temp, "bad.py").write_text("PLUGIN_ID = \"bad-ext\"\\n", encoding="utf-8")
+            app = FakeApp()
+            self.assertEqual(len(load_extensions(app, temp)), 1)
+            self.assertEqual(app.tabs, [])
 if __name__ == "__main__": unittest.main()
