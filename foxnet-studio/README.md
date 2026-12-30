@@ -75,3 +75,12 @@ FoxNet Studio loads trusted Python tab extensions from the `tabs` folder beside 
 A tab plugin is a `.py` file that declares `TAB_ID`, `TAB_TITLE`, and `create_tab(parent, app)`. The function builds its interface inside the supplied Tkinter frame. Restart Studio after adding or removing a plugin. Invalid plugins are skipped and reported. The built-in FNTP Receiver is in `tabs/fntp_receiver.py`.
 
 **Trust warning:** tab plugins are Python programs and run with the same permissions as FoxNet Studio. Only add code from sources you trust. This extension folder is separate from `.fnp` packages: FNP 1.0 files remain metadata-only and are never executed as app extensions.
+
+
+## Studio extensions (.py)
+
+Add trusted Python extension files to the tabs folder beside FoxNet-Studio.exe and restart the app. When running from source, use foxnet-studio/tabs.
+
+Each extension must define PLUGIN_ID and register(app). Inside register, add UI with app.add_extension_tab(unique_id, tab_title, build_ui) and/or app.add_extension_button(unique_id, button_label, callback). A tab builder has the signature build_ui(parent, app); a button callback takes no arguments. One extension can add tabs, buttons, or both. The FNTP Receiver extension demonstrates both.
+
+IMPORTANT: .py extensions are executable Python and run with the same permissions as Studio. Only use extensions you trust. This system is separate from FNP: do not put .py extensions inside .fnp packages. FNP 1.0 files, validation and format rules are unchanged.
