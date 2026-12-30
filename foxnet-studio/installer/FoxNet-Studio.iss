@@ -5,7 +5,7 @@
 #define MyAppExeName "FoxNet-Studio.exe"
 
 [Setup]
-AppId={{7A3D8A2F-1C8B-4D6E-9A51-FOXNETSTUDIO01}
+AppId={{7A3D8A2F-1C8B-4D6E-9A51-4F584E455401}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
